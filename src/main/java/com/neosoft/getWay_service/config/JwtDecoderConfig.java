@@ -17,21 +17,25 @@ public class JwtDecoderConfig {
     @Value("${app.jwt.public-key-file}")
     private Resource publicKeyFile;
 
-
-    @Bean
-    public JwtDecoder jwtDecoder() throws Exception {
-
+    private RSAPublicKey loadPublicKey() throws Exception {
         String pem = new String(publicKeyFile.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
-
         String pub = pem.replace("-----BEGIN PUBLIC KEY-----", "")
                 .replace("-----END PUBLIC KEY-----", "")
                 .replaceAll("\\s", "");
-
         byte[] keyBytes = Base64.getDecoder().decode(pub);
         KeyFactory keyFactory = KeyFactory.getInstance("RSA");
-        RSAPublicKey publicKey = (RSAPublicKey) keyFactory
-                .generatePublic(new X509EncodedKeySpec(keyBytes));
+        return (RSAPublicKey) keyFactory.generatePublic(new X509EncodedKeySpec(keyBytes));
+    }
 
+    @Bean
+    public ReactiveJwtDecoder reactiveJwtDecoder() throws Exception {
+        RSAPublicKey publicKey = loadPublicKey();
+        return NimbusReactiveJwtDecoder.withPublicKey(publicKey).build();
+    }
+
+    @Bean
+    public JwtDecoder jwtDecoder() throws Exception {
+        RSAPublicKey publicKey = loadPublicKey();
         return NimbusJwtDecoder.withPublicKey(publicKey).build();
     }
 }

@@ -6,7 +6,7 @@ spring:
     name: GATEWAY-SERVICE
 
   config:
-    import: configserver:http://${CONFIG_SERVER_URL:localhost}:9296
+    import: configserver:http://localhost:9296
 
   cloud:
     gateway:
@@ -20,11 +20,11 @@ spring:
               predicates:
                 - Path=/api/auth/**
               filters:
-                - StripPrefix=1
+               []
 
             # ========== ORDER-SERVICE ROUTE ==========
             - id: order-service
-              uri: http://order-service-svc
+              uri: http://localhost:8081
               predicates:
                 - Path=/api/orders/**
               filters:
@@ -41,7 +41,7 @@ spring:
 
             # ========== PRODUCT-SERVICE ROUTE ==========
             - id: product-service
-              uri: http://product-service-svc
+              uri: http://localhost:8080
               predicates:
                 - Path=/product/**
               filters:
@@ -58,7 +58,7 @@ spring:
 
             # ========== PAYMENT-SERVICE ROUTE ==========
             - id: payment-service
-              uri: http://payment-service-svc
+              uri: http://localhost:8085
               predicates:
                 - Path=/api/payments/**
               filters:

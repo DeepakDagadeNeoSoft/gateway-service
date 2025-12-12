@@ -28,7 +28,7 @@ public class JwtUtil {
     public String createToken(Long userId, String email, String scopes, long minutesValid) {
         Instant now = Instant.now();
         return JWT.create()
-                .withIssuer("http://localhost:9091")
+                .withIssuer("http://localhost:9000")
                 .withSubject(String.valueOf(userId))
                 .withClaim("email", email)
                 .withClaim("scope", scopes) // space separated
